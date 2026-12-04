@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d18">
+<title>AI Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#100d18;--panel:#191424;--panel2:#211a30;--line:#302641;--text:#f7f3ff;--muted:#aaa0ba;--purple:#9666f5;--purple2:#7041cf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#281b42 0,transparent 38%),var(--bg);color:var(--text);font:15px Inter,system-ui,Arial,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer}.app{max-width:1180px;margin:auto;padding:22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:32px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:.3px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#a77aff,#6032bd);display:grid;place-items:center;box-shadow:0 8px 30px #8755df44}.logo svg{width:23px}.header-right{display:flex;align-items:center;gap:10px}.pill{border:1px solid var(--line);border-radius:999px;padding:9px 13px;color:var(--muted);font-size:13px}.account{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 15px;border-radius:12px}
+h1{font-size:clamp(28px,5vw,43px);line-height:1.08;margin:0 0 10px;letter-spacing:-1.3px}.gradient{background:linear-gradient(90deg,#c5a6ff,#8b5bea);-webkit-background-clip:text;background-clip:text;color:transparent}.sub{color:var(--muted);margin:0 0 28px;line-height:1.6}.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.8fr);gap:18px}.panel{background:linear-gradient(160deg,#1d1729,#171220);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 55px #0002}.panel h2{font-size:17px;margin:0 0 7px}.hint{font-size:13px;color:var(--muted);margin:0 0 18px}.field-label{display:block;font-size:13px;font-weight:650;margin:17px 0 9px}.prompt{width:100%;min-height:130px;resize:vertical;border:1px solid #3a2d50;background:#110d19;border-radius:13px;padding:14px;color:var(--text);outline:none;line-height:1.5}.prompt:focus,input:focus,select:focus{border-color:var(--purple)}.prompt::placeholder{color:#786e88}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.control{width:100%;background:#110d19;border:1px solid #3a2d50;color:var(--text);padding:12px;border-radius:11px;outline:none}.types{display:flex;gap:9px;flex-wrap:wrap}.type{border:1px solid var(--line);background:#171220;color:#c9bfd7;padding:10px 13px;border-radius:11px}.type.active{border-color:#9c70f4;background:#33234e;color:#fff}.generate{width:100%;border:0;border-radius:13px;padding:14px;margin-top:20px;color:white;font-weight:750;background:linear-gradient(100deg,#9c6af6,#713bd0);box-shadow:0 10px 25px #8150d544}.generate:hover{filter:brightness(1.08)}.notice{display:none;margin-top:14px;padding:12px;border-radius:11px;background:#2a2037;border:1px solid #49345f;color:#d9c9f5;font-size:13px;line-height:1.5}.preview{min-height:390px;display:flex;flex-direction:column}.preview-box{flex:1;min-height:285px;border:1px dashed #514165;border-radius:15px;background:radial-gradient(circle at 50% 40%,#30204455,transparent 55%),#120e1a;display:grid;place-items:center;text-align:center;padding:25px}.preview-icon{width:58px;height:58px;border-radius:18px;background:#302244;display:grid;place-items:center;margin:0 auto 15px;color:#bd9cff}.preview-box p{color:var(--muted);font-size:13px;max-width:230px;line-height:1.55;margin:7px auto}.mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.stat{background:#171220;border:1px solid var(--line);border-radius:12px;padding:12px}.stat strong{display:block;font-size:18px}.stat span{font-size:12px;color:var(--muted)}.bottom{margin-top:22px;color:#81778f;font-size:12px;text-align:center}.mobile-nav{display:none}
+@media(max-width:760px){.app{padding:17px}.layout{grid-template-columns:1fr}.preview{min-height:0}.preview-box{min-height:240px}.header-right .pill{display:none}.panel{padding:18px}header{margin-bottom:26px}}
+@media(max-width:390px){.row{grid-template-columns:1fr}.brand{font-size:18px}}
+
+.auth-modal{position:fixed;inset:0;background:#08060dcc;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.auth-card{width:min(100%,430px);background:#1b1527;border:1px solid #44345d;border-radius:20px;padding:24px;box-shadow:0 25px 80px #0009}
+.auth-card h2{margin:0 0 7px}.auth-card .hint{margin-bottom:18px}.auth-card input{width:100%;margin:7px 0 12px;background:#110d19;border:1px solid #3a2d50;color:white;padding:13px;border-radius:11px;outline:none}
+.auth-actions{display:flex;gap:8px;margin:15px 0}.auth-actions button{flex:1;padding:10px;border:1px solid #3a2d50;border-radius:10px;background:#171220;color:#c9bfd7}.auth-actions button.active{background:#33234e;border-color:#9c70f4;color:#fff}
+.google-btn,.email-btn,.close-btn{width:100%;border-radius:11px;padding:12px;font-weight:700}.google-btn{background:#fff;color:#222;border:0}.email-btn{background:linear-gradient(100deg,#9c6af6,#713bd0);color:white;border:0;margin-top:8px}.close-btn{background:transparent;color:#aaa0ba;border:1px solid #3a2d50;margin-top:9px}
+.auth-note{font-size:12px;color:#a99db8;line-height:1.5;margin:13px 0 0}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/><path d="m19 15 .9 3.1L23 19l-3.1.9L19 23l-.9-3.1L15 19l3.1-.9L19 15Z"/></svg></div>AI STUDIO</div>
+  <div class="header-right"><span class="pill">Piano gratuito</span><button class="account" id="accountBtn">Accedi / Registrati</button></div>
+</header>
+<main>
+  <h1>La tua idea. <span class="gradient">La tua immagine.</span></h1>
+  <p class="sub">Descrivi quello che immagini e preparati a trasformarlo in una creazione unica.</p>
+  <div class="layout">
+    <section class="panel">
+      <h2>Crea una nuova immagine</h2><p class="hint">Scrivi una descrizione chiara: più dettagli aggiungi, più precisa sarà la tua idea.</p>
+      <label class="field-label" for="prompt">Descrivi la tua immagine</label>
+      <textarea class="prompt" id="prompt" placeholder="Es. Un ritratto artistico ispirato all'estetica rap di King Von, sfondo nero e viola, luci cinematografiche, atmosfera notturna..."></textarea>
+      <span class="field-label">Che cosa vuoi creare?</span>
+      <div class="types" id="types">
+        <button class="type active" data-type="Sfondo">▣ Sfondo</button><button class="type" data-type="Foto profilo">◉ Foto profilo</button><button class="type" data-type="Banner">▤ Banner</button>
+      </div>
+      <div class="row">
+        <div><label class="field-label" for="style">Stile</label><select class="control" id="style"><option>Realistico</option><option>Anime</option><option>Cinematografico</option><option>Dark</option><option>Illustrazione</option><option>3D</option></select></div>
+        <div><label class="field-label" for="format">Formato</label><select class="control" id="format"><option>Verticale 9:16</option><option>Quadrato 1:1</option><option>Orizzontale 16:9</option><option>Ritratto 4:5</option></select></div>
+      </div>
+      <button class="generate" id="generate">✦ &nbsp; Prepara la mia immagine</button>
+      <div class="notice" id="notice">Interfaccia iniziale pronta! Il collegamento al servizio AI e la gestione degli account verranno aggiunti nel prossimo passaggio. Per ora questo prototipo non genera ancora immagini.</div>
+    </section>
+    <aside class="panel preview">
+      <h2>Anteprima</h2><p class="hint">Le tue creazioni appariranno qui.</p>
+      <div class="preview-box"><div><div class="preview-icon">✧</div><strong>La tua prossima creazione</strong><p>Scrivi una descrizione e scegli il formato. La generazione AI sarà collegata nel prossimo step.</p></div></div>
+      <div class="mini-stats"><div class="stat"><strong>0</strong><span>Immagini create</span></div><div class="stat"><strong>Free</strong><span>Il tuo piano</span></div></div>
+    </aside>
+  </div>
+</main>
+<p class="bottom">AI Studio · Crea senza limiti alla fantasia</p>
+
+</div>
+<div class="auth-modal" id="authModal">
+  <div class="auth-card">
+    <h2 id="authTitle">Entra in AI Studio</h2>
+    <p class="hint">Accedi per conservare le tue creazioni nella tua galleria personale.</p>
+    <div class="auth-actions">
+      <button class="active" id="loginTab">Accedi</button>
+      <button id="registerTab">Registrati</button>
+    </div>
+    <button class="google-btn" id="googleBtn">G  Continua con Google</button>
+    <p style="text-align:center;color:#8e829f;font-size:12px;margin:14px 0">oppure con email</p>
+    <label class="field-label" for="authEmail">Email</label>
+    <input id="authEmail" type="email" placeholder="nome@email.com">
+    <label class="field-label" for="authPassword">Password</label>
+    <input id="authPassword" type="password" placeholder="Almeno 8 caratteri">
+    <button class="email-btn" id="emailBtn">Accedi</button>
+    <p class="auth-note" id="authNote">La schermata è una demo: collegheremo l'autenticazione sicura nel prossimo passaggio. Non inserire qui password reali.</p>
+    <button class="close-btn" id="closeAuth">Chiudi</button>
+  </div>
+</div>
+<script>
+let selectedType='Sfondo';
+document.querySelectorAll('.type').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.type').forEach(x=>x.classList.remove('active'));b.classList.add('active');selectedType=b.dataset.type;}));
+document.getElementById('generate').addEventListener('click',()=>{const p=document.getElementById('prompt').value.trim();const n=document.getElementById('notice');n.style.display='block';n.textContent=p?`Richiesta preparata: ${selectedType} · ${document.getElementById('style').value} · ${document.getElementById('format').value}. Il servizio AI verrà collegato nel prossimo passaggio.`:'Prima scrivi una descrizione di quello che vuoi creare.';});
+
+const modal=document.getElementById('authModal');
+const loginTab=document.getElementById('loginTab'),registerTab=document.getElementById('registerTab');
+let authMode='login';
+function setAuthMode(mode){authMode=mode;loginTab.classList.toggle('active',mode==='login');registerTab.classList.toggle('active',mode==='register');document.getElementById('authTitle').textContent=mode==='login'?'Entra in AI Studio':'Crea il tuo account';document.getElementById('emailBtn').textContent=mode==='login'?'Accedi':'Crea account';}
+document.getElementById('accountBtn').addEventListener('click',()=>{modal.style.display='flex';});
+document.getElementById('closeAuth').addEventListener('click',()=>{modal.style.display='none';});
+loginTab.addEventListener('click',()=>setAuthMode('login'));
+registerTab.addEventListener('click',()=>setAuthMode('register'));
+document.getElementById('googleBtn').addEventListener('click',()=>alert('Accesso Google non ancora collegato: lo configureremo con il backend sicuro.'));
+document.getElementById('emailBtn').addEventListener('click',()=>alert('Accesso demo: non inserire password vere. Collegheremo il servizio account nel prossimo passaggio.'));
+
+</script>
+</body>
+</html>
