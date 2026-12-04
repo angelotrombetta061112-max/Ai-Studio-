@@ -1,0 +1,2 @@
+/* Le richieste AI devono passare da un backend HTTPS. Non inserire chiavi AI nel browser. */
+(()=>{const ENDPOINT="";window.AIStudioGenerator={async generate(request){if(!ENDPOINT)return{ok:false,message:"Motore AI non collegato."};const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});if(!r.ok)throw new Error("Generazione non disponibile");return{ok:true,data:await r.json()}}}})();

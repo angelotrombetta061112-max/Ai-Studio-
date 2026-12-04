@@ -1,0 +1,19 @@
+{
+  "name": "AI Studio",
+  "short_name": "AI Studio",
+  "description": "Trasforma le tue idee in immagini.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#100d18",
+  "theme_color": "#100d18",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

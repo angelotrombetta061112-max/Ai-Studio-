@@ -1,0 +1,2 @@
+/* Galleria locale dimostrativa; in produzione usare storage/database con accesso per utente. */
+(()=>{const KEY="ai-studio-gallery-v1";window.AIStudioGallery={list(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch{return[]}}}})();
