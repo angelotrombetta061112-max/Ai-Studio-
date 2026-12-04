@@ -2,6 +2,31 @@
   const $ = id => document.getElementById(id);
   let type = "Sfondo";
   let authMode = "login";
+  let currentSession = null;
+
+  function updateAuthUI(session) {
+    currentSession = session;
+    const loggedIn = !!session?.user;
+
+    $("accountBtn").textContent = loggedIn ? "Account ✓" : "Account";
+    $("topAccount").textContent = loggedIn ? "Account ✓" : "Account";
+
+    $("authTitle").textContent = loggedIn
+      ? "Account connesso"
+      : "Accedi al tuo spazio creativo";
+
+    $("authMessage").textContent = loggedIn
+      ? "Connesso come " + session.user.email
+      : "";
+
+    $("submitAuth").textContent = loggedIn
+      ? "Esci dall'account"
+      : authMode === "register" ? "Crea account" : "Accedi";
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.disabled = loggedIn;
+    });
+  }
 
   $("prompt").addEventListener("input", () => {
     $("count").textContent = $("prompt").value.length + "/1200";
@@ -35,24 +60,23 @@
   $("generate").onclick = () => {
     const m = $("message");
     m.style.display = "block";
-
     m.textContent = $("prompt").value.trim()
-      ? "Richiesta preparata (" + type + "). Per generare immagini vere dobbiamo collegare un servizio AI sicuro al server."
+      ? "Richiesta preparata (" + type + "). La generazione AI deve ancora essere collegata."
       : "Scrivi prima una descrizione.";
   };
 
   document.querySelectorAll(".nav").forEach(b => {
     b.onclick = () => {
-      const g = b.dataset.view === "gallery";
+      const gallery = b.dataset.view === "gallery";
 
-      $("createView").classList.toggle("active", !g);
-      $("galleryView").classList.toggle("active", g);
+      $("createView").classList.toggle("active", !gallery);
+      $("galleryView").classList.toggle("active", gallery);
 
       document.querySelectorAll(".nav").forEach(x =>
         x.classList.toggle("active", x === b)
       );
 
-      $("pageName").textContent = g
+      $("pageName").textContent = gallery
         ? "La mia galleria"
         : "Crea immagine";
 
@@ -66,7 +90,10 @@
   $("menuBtn").onclick = () =>
     $("sidebar").classList.toggle("open");
 
-  const open = () => $("authModal").classList.add("open");
+  const open = () => {
+    updateAuthUI(currentSession);
+    $("authModal").classList.add("open");
+  };
 
   $("accountBtn").onclick = open;
   $("topAccount").onclick = open;
@@ -82,6 +109,8 @@
 
   document.querySelectorAll(".tab").forEach(b => {
     b.onclick = () => {
+      if (currentSession) return;
+
       document.querySelectorAll(".tab").forEach(x =>
         x.classList.toggle("active", x === b)
       );
@@ -110,15 +139,25 @@
 
     if (!window.AIStudioAuth ||
         !window.AIStudioAuth.isConfigured()) {
-      message.textContent =
-        "Supabase non disponibile. Controlla la configurazione.";
+      message.textContent = "Supabase non disponibile.";
       return;
     }
 
     button.disabled = true;
-    message.textContent = "Operazione in corso...";
 
     try {
+      if (currentSession) {
+        const result = await window.AIStudioAuth.signOut();
+
+        if (result.error) throw new Error(result.error);
+
+        updateAuthUI(null);
+        message.textContent = "Hai effettuato la disconnessione.";
+        return;
+      }
+
+      message.textContent = "Operazione in corso...";
+
       const result = await window.AIStudioAuth.emailAuth(
         $("email").value.trim(),
         $("password").value,
@@ -127,32 +166,28 @@
 
       message.textContent = result.message;
 
+      if (result.ok) {
+        const session = await window.AIStudioAuth.getSession();
+        updateAuthUI(session);
+
+        if (session) {
+          $("authModal").classList.remove("open");
+        }
+      }
     } catch (error) {
-      message.textContent =
-        error.message || "Si è verificato un errore.";
+      message.textContent = error.message || "Errore di autenticazione.";
     } finally {
       button.disabled = false;
     }
   };
 
   $("google").onclick = async () => {
-    const message = $("authMessage");
+    if (!window.AIStudioAuth) return;
 
-    if (!window.AIStudioAuth ||
-        !window.AIStudioAuth.isConfigured()) {
-      message.textContent = "Supabase non disponibile.";
-      return;
-    }
+    $("authMessage").textContent = "Collegamento a Google in corso...";
 
-    message.textContent = "Collegamento a Google in corso...";
-
-    try {
-      const result = await window.AIStudioAuth.googleAuth();
-      message.textContent = result.message;
-    } catch (error) {
-      message.textContent =
-        error.message || "Errore durante l'accesso Google.";
-    }
+    const result = await window.AIStudioAuth.googleAuth();
+    $("authMessage").textContent = result.message;
   };
 
   $("premiumBtn").onclick = () =>
@@ -165,5 +200,15 @@
     $("premiumModal").classList.remove("open");
 
   update();
+
+  if (window.AIStudioAuth?.isConfigured()) {
+    window.AIStudioAuth.getSession()
+      .then(updateAuthUI)
+      .catch(() => updateAuthUI(null));
+
+    window.AIStudioAuth.onAuthStateChange((_event, session) => {
+      updateAuthUI(session);
+    });
+  }
 })();
-        
+      
