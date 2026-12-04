@@ -1,6 +1,5 @@
 
-/* Supabase Auth: usare SOLO Project URL e public publishable key.
-   Mai inserire la service_role key. */
+/* Supabase Auth - AI Studio */
 (() => {
   const SUPABASE_URL = "https://sbddbtslebypwespsgeg.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_Bq56jdlW_15QewfUdVxOdg_c6a9_H0N";
@@ -22,37 +21,57 @@
 
     async emailAuth(email, password, mode) {
       if (!configured()) {
-        return {
-          ok: false,
-          message: "Supabase non configurato."
-        };
+        return { ok: false, message: "Supabase non disponibile." };
       }
 
       try {
-        const r = mode === "register"
+        const result = mode === "register"
           ? await client.auth.signUp({ email, password })
           : await client.auth.signInWithPassword({ email, password });
 
-        if (r.error) throw r.error;
+        if (result.error) throw result.error;
 
         return {
           ok: true,
-          message: "Operazione completata. Controlla la tua email se richiesta."
+          message: mode === "register"
+            ? "Registrazione completata. Controlla la tua email per confermare l'account."
+            : "Accesso effettuato."
         };
-      } catch (e) {
+      } catch (error) {
         return {
           ok: false,
-          message: e.message || "Errore di autenticazione."
+          message: error.message || "Errore di autenticazione."
         };
       }
     },
 
+    async getSession() {
+      if (!configured()) return null;
+
+      const { data, error } = await client.auth.getSession();
+
+      if (error) throw error;
+
+      return data.session;
+    },
+
+    onAuthStateChange(callback) {
+      if (!configured()) return null;
+
+      return client.auth.onAuthStateChange(callback);
+    },
+
+    async signOut() {
+      if (!configured()) return { error: "Supabase non disponibile." };
+
+      const { error } = await client.auth.signOut();
+
+      return { error };
+    },
+
     async googleAuth() {
       if (!configured()) {
-        return {
-          ok: false,
-          message: "Google OAuth non ancora configurato."
-        };
+        return { ok: false, message: "Supabase non disponibile." };
       }
 
       try {
@@ -65,16 +84,15 @@
 
         if (error) throw error;
 
-        return {
-          ok: true,
-          message: "Reindirizzamento a Google."
-        };
-      } catch (e) {
+        return { ok: true, message: "Collegamento a Google in corso..." };
+      } catch (error) {
         return {
           ok: false,
-          message: e.message
+          message: error.message || "Errore Google."
         };
       }
     }
   };
 })();
+       
+  
