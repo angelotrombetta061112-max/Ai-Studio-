@@ -111,30 +111,7 @@
     }
   };
 
-  // GALLERIA
-  function hideEmptyMessage(gallery, hasImages) {
-    const titles = [...gallery.querySelectorAll("*")].filter(el =>
-      el.children.length === 0 &&
-      el.textContent.trim() === "La galleria è ancora vuota"
-    );
-
-    titles.forEach(title => {
-      let parent = title;
-
-      for (let i = 0; i < 6 && parent.parentElement; i++) {
-        parent = parent.parentElement;
-
-        if (
-          parent.querySelector("button") &&
-          parent.textContent.includes("Crea la prima immagine")
-        ) {
-          parent.style.display = hasImages ? "none" : "";
-          break;
-        }
-      }
-    });
-  }
-
+  // GALLERIA CORRETTA
   function deleteImage(id) {
     if (!confirm("Vuoi eliminare questa immagine?")) return;
 
@@ -145,7 +122,9 @@
 
       localStorage.setItem(
         GALLERY_KEY,
-        JSON.stringify(images.filter(item => String(item.id) !== String(id)))
+        JSON.stringify(
+          images.filter(item => String(item.id) !== String(id))
+        )
       );
 
       renderGallery();
@@ -155,75 +134,87 @@
   }
 
   function renderGallery() {
-    const gallery = $("galleryView");
+    const gallery = $("gallery");
+
     if (!gallery || !window.AIStudioGallery) return;
 
     const images = window.AIStudioGallery.list();
 
-    gallery.querySelectorAll(".saved-images").forEach(el => el.remove());
-
-    hideEmptyMessage(gallery, images.length > 0);
-
-    const container = document.createElement("div");
-    container.className = "saved-images";
-    container.style.cssText =
-      "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;";
+    gallery.replaceChildren();
 
     if (!images.length) {
-      container.textContent = "Non hai ancora immagini salvate.";
-    } else {
-      images.forEach(item => {
-        const card = document.createElement("div");
-        card.style.cssText =
-          "display:flex;flex-direction:column;gap:8px;";
+      gallery.className = "empty";
 
-        const img = document.createElement("img");
-        img.src = item.src;
-        img.alt = "Immagine salvata";
-        img.style.cssText =
-          "width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;";
+      const icon = document.createElement("div");
+      icon.textContent = "▧";
 
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.textContent = "Elimina";
-        remove.style.cssText =
-          "padding:9px;border:1px solid #7045a8;border-radius:9px;background:#21152f;color:white;";
+      const title = document.createElement("b");
+      title.textContent = "La galleria è ancora vuota";
 
-        remove.onclick = () => deleteImage(item.id);
+      const description = document.createElement("p");
+      description.textContent =
+        "Le tue creazioni salvate appariranno qui.";
 
-        card.appendChild(img);
-        card.appendChild(remove);
-        container.appendChild(card);
-      });
+      const button = document.createElement("button");
+      button.id = "backCreate";
+      button.className = "outline";
+      button.textContent = "Crea la prima immagine";
+      button.onclick = () =>
+        document.querySelector('[data-view="create"]').click();
+
+      gallery.append(icon, title, description, button);
+      return;
     }
 
-    gallery.appendChild(container);
+    gallery.className = "saved-images";
+    gallery.style.cssText =
+      "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;";
+
+    images.forEach(item => {
+      const card = document.createElement("div");
+      card.style.cssText =
+        "display:flex;flex-direction:column;gap:8px;";
+
+      const img = document.createElement("img");
+      img.src = item.src;
+      img.alt = "Immagine salvata";
+      img.style.cssText =
+        "width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;";
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Elimina";
+      remove.style.cssText =
+        "padding:9px;border:1px solid #7045a8;border-radius:9px;background:#21152f;color:white;";
+
+      remove.onclick = () => deleteImage(item.id);
+
+      card.append(img, remove);
+      gallery.appendChild(card);
+    });
   }
 
   // NAVIGAZIONE
   document.querySelectorAll(".nav").forEach(b => {
     b.onclick = () => {
-      const gallery = b.dataset.view === "gallery";
+      const galleryPage = b.dataset.view === "gallery";
 
-      $("createView").classList.toggle("active", !gallery);
-      $("galleryView").classList.toggle("active", gallery);
+      $("createView").classList.toggle("active", !galleryPage);
+      $("galleryView").classList.toggle("active", galleryPage);
 
       document.querySelectorAll(".nav").forEach(x =>
         x.classList.toggle("active", x === b)
       );
 
-      $("pageName").textContent = gallery
+      $("pageName").textContent = galleryPage
         ? "La mia galleria"
         : "Crea immagine";
 
-      if (gallery) renderGallery();
+      if (galleryPage) renderGallery();
 
       $("sidebar").classList.remove("open");
     };
   });
-
-  $("backCreate").onclick = () =>
-    document.querySelector('[data-view="create"]').click();
 
   $("menuBtn").onclick = () =>
     $("sidebar").classList.toggle("open");
@@ -323,7 +314,8 @@
   $("google").onclick = async () => {
     if (!window.AIStudioAuth) return;
 
-    $("authMessage").textContent = "Collegamento a Google in corso...";
+    $("authMessage").textContent =
+      "Collegamento a Google in corso...";
 
     const result = await window.AIStudioAuth.googleAuth();
     $("authMessage").textContent = result.message;
@@ -352,4 +344,4 @@
     });
   }
 })();
-                        
+                                             
