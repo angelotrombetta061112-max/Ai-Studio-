@@ -1,11 +1,178 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100d18"><meta name="description" content="AI Studio: trasforma le tue idee in immagini."><title>AI Studio</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"></head>
-<body><div class="shell"><aside class="sidebar" id="sidebar"><a class="brand" href="#"><span class="logo">✦</span> AI <b>STUDIO</b></a><p class="side-label">WORKSPACE</p><button class="nav active" data-view="create">✧ &nbsp; Crea immagine</button><button class="nav" data-view="gallery">▦ &nbsp; La mia galleria</button><div class="spacer"></div><div class="plan"><small>PIANO GRATUITO</small><b>Libera la tua creatività</b><p>Scopri le funzioni di AI Studio.</p><button id="premiumBtn" class="outline">Scopri Premium</button></div><button id="accountBtn" class="account">◉ &nbsp; Il mio account · Accedi</button></aside>
-<main><header><button id="menuBtn" class="menu">☰</button><span>Workspace / <b id="pageName">Crea immagine</b></span><button id="topAccount" class="outline">Accedi</button></header>
-<section id="createView" class="view active"><div class="hero"><small>✦ IL TUO LABORATORIO CREATIVO AI</small><h1>La tua idea.<br><em>La tua immagine.</em></h1><p>Descrivi quello che immagini. AI Studio ti aiuterà a trasformarlo in una creazione unica.</p></div>
-<div class="columns"><section class="panel"><div class="heading"><div><h2>Crea una nuova immagine</h2><p>Comincia descrivendo la tua idea.</p></div><small>01</small></div><label for="prompt">La tua descrizione</label><textarea id="prompt" maxlength="1200" placeholder="Es. Uno sfondo ispirato all'estetica rap, nero e viola, luci cinematografiche..."></textarea><div class="counter"><span>Descrivi soggetto, colori e atmosfera.</span><span id="count">0/1200</span></div><label>Che cosa vuoi creare?</label><div class="choices"><button class="choice selected" data-type="Sfondo">▣<b>Sfondo</b><small>Per il telefono</small></button><button class="choice" data-type="Foto profilo">◉<b>Foto profilo</b><small>Per i social</small></button><button class="choice" data-type="Banner">▤<b>Banner</b><small>Per i canali</small></button></div><div class="fields"><div><label for="style">Stile artistico</label><select id="style"><option>Realistico</option><option>Cinematografico</option><option>Anime</option><option>Dark</option><option>Illustrazione</option><option>3D</option></select></div><div><label for="ratio">Formato</label><select id="ratio"><option value="9:16">Verticale · 9:16</option><option value="1:1">Quadrato · 1:1</option><option value="16:9">Orizzontale · 16:9</option><option value="4:5">Ritratto · 4:5</option></select></div></div><button id="generate" class="primary">✦ &nbsp; Prepara la mia immagine</button><p class="fine">La generazione AI sarà attivata dopo il collegamento sicuro del servizio.</p><div id="message" class="message" role="status"></div></section>
-<aside class="panel preview"><div class="heading"><div><h2>Anteprima</h2><p>La tua prossima creazione</p></div><small>●</small></div><div class="canvas"><div><div class="star">✧</div><b>Immagina qualcosa di speciale</b><p>Scrivi una descrizione e prepara la tua prima creazione.</p></div></div><div class="meta">FORMATO <b id="previewRatio">Verticale · 9:16</b></div><div class="meta">STILE <b id="previewStyle">Realistico</b></div></aside></div></section>
-<section id="galleryView" class="view"><div class="hero left"><small>IL TUO SPAZIO PERSONALE</small><h1>La mia <em>galleria.</em></h1><p>Qui troverai le immagini che salverai con AI Studio.</p></div><div id="gallery" class="empty"><div>▧</div><b>La galleria è ancora vuota</b><p>Le tue creazioni salvate appariranno qui.</p><button id="backCreate" class="outline">Crea la prima immagine</button></div></section><footer>AI Studio · Le tue idee, la tua creatività.</footer></main></div>
-<div id="authModal" class="backdrop"><section class="modal"><button class="x" id="closeAuth">×</button><div class="logo big">✦</div><small>BENVENUTO IN AI STUDIO</small><h2 id="authTitle">Accedi al tuo spazio creativo</h2><p>Salva le tue creazioni e ritrovale quando vuoi.</p><div class="tabs"><button class="tab active" data-mode="login">Accedi</button><button class="tab" data-mode="register">Registrati</button></div><button id="google" class="google">G &nbsp; Continua con Google</button><p class="or">oppure con email</p><form id="authForm"><label for="email">Email</label><input id="email" type="email" required placeholder="nome@email.com"><label for="password">Password</label><input id="password" type="password" minlength="8" required placeholder="Almeno 8 caratteri"><button class="primary" id="submitAuth">Accedi</button></form><p id="authMessage" class="fine"></p><p class="fine">Demo: autenticazione non ancora configurata. Non inserire password reali.</p></section></div>
-<div id="premiumModal" class="backdrop"><section class="modal"><button class="x" id="closePremium">×</button><div class="logo big">✦</div><small>AI STUDIO PREMIUM</small><h2>Più spazio alle tue idee.</h2><p>Il piano Premium è in progettazione. Prezzi e pagamenti saranno definiti prima del lancio.</p><button id="okPremium" class="outline">Ho capito</button></section></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth.js"></script><script src="gallery.js"></script><script src="generator.js"></script><script src="script.js"></script></body></html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d18">
+<meta name="description" content="AI Studio: trasforma le tue idee in immagini.">
+<title>AI Studio</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="#"><span class="logo">✦</span> AI <b>STUDIO</b></a>
+<p class="side-label">WORKSPACE</p>
+<button class="nav active" data-view="create">✧ &nbsp; Crea immagine</button>
+<button class="nav" data-view="gallery">▦ &nbsp; La mia galleria</button>
+<div class="spacer"></div>
+<div class="plan">
+<small>PIANO GRATUITO</small>
+<b>Libera la tua creatività</b>
+<p>Scopri le funzioni di AI Studio.</p>
+<button id="premiumBtn" class="outline">Scopri Premium</button>
+</div>
+<button id="accountBtn" class="account">◉ &nbsp; Il mio account · Accedi</button>
+</aside>
+
+<main>
+<header>
+<button id="menuBtn" class="menu">☰</button>
+<span>Workspace / <b id="pageName">Crea immagine</b></span>
+<button id="topAccount" class="outline">Accedi</button>
+</header>
+
+<section id="createView" class="view active">
+<div class="hero">
+<small>✦ IL TUO LABORATORIO CREATIVO AI</small>
+<h1>La tua idea.<br><em>La tua immagine.</em></h1>
+<p>Descrivi quello che immagini. AI Studio ti aiuterà a trasformarlo in una creazione unica.</p>
+</div>
+
+<div class="columns">
+<section class="panel">
+<div class="heading">
+<div>
+<h2>Crea una nuova immagine</h2>
+<p>Comincia descrivendo la tua idea.</p>
+</div>
+<small>01</small>
+</div>
+
+<label for="prompt">La tua descrizione</label>
+<textarea id="prompt" maxlength="1200" placeholder="Es. Uno sfondo ispirato all'estetica rap, nero e viola, luci cinematografiche..."></textarea>
+<div class="counter">
+<span>Descrivi soggetto, colori e atmosfera.</span>
+<span id="count">0/1200</span>
+</div>
+
+<label>Che cosa vuoi creare?</label>
+<div class="choices">
+<button class="choice selected" data-type="Sfondo">▣<b>Sfondo</b><small>Per il telefono</small></button>
+<button class="choice" data-type="Foto profilo">◉<b>Foto profilo</b><small>Per i social</small></button>
+<button class="choice" data-type="Banner">▤<b>Banner</b><small>Per i canali</small></button>
+</div>
+
+<div class="fields">
+<div>
+<label for="style">Stile artistico</label>
+<select id="style">
+<option>Realistico</option>
+<option>Cinematografico</option>
+<option>Anime</option>
+<option>Dark</option>
+<option>Illustrazione</option>
+<option>3D</option>
+</select>
+</div>
+<div>
+<label for="ratio">Formato</label>
+<select id="ratio">
+<option value="9:16">Verticale · 9:16</option>
+<option value="1:1">Quadrato · 1:1</option>
+<option value="16:9">Orizzontale · 16:9</option>
+<option value="4:5">Ritratto · 4:5</option>
+</select>
+</div>
+</div>
+
+<button id="generate" class="primary">✦ &nbsp; Prepara la mia immagine</button>
+<p class="fine">La generazione AI sarà attivata dopo il collegamento sicuro del servizio.</p>
+<div id="message" class="message" role="status"></div>
+</section>
+
+<aside class="panel preview">
+<div class="heading">
+<div>
+<h2>Anteprima</h2>
+<p>La tua prossima creazione</p>
+</div>
+<small>●</small>
+</div>
+<div class="canvas">
+<div>
+<div class="star">✧</div>
+<b>Immagina qualcosa di speciale</b>
+<p>Scrivi una descrizione e prepara la tua prima creazione.</p>
+</div>
+</div>
+<div class="meta">FORMATO <b id="previewRatio">Verticale · 9:16</b></div>
+<div class="meta">STILE <b id="previewStyle">Realistico</b></div>
+</aside>
+</div>
+</section>
+
+<section id="galleryView" class="view">
+<div class="hero left">
+<small>IL TUO SPAZIO PERSONALE</small>
+<h1>La mia <em>galleria.</em></h1>
+<p>Qui troverai le immagini che salverai con AI Studio.</p>
+</div>
+<div id="gallery" class="empty">
+<div>▧</div>
+<b>La galleria è ancora vuota</b>
+<p>Le tue creazioni salvate appariranno qui.</p>
+<button id="backCreate" class="outline">Crea la prima immagine</button>
+</div>
+</section>
+
+<footer>AI Studio · Le tue idee, la tua creatività.</footer>
+</main>
+</div>
+
+<div id="authModal" class="backdrop">
+<section class="modal">
+<button class="x" id="closeAuth">×</button>
+<div class="logo big">✦</div>
+<small>BENVENUTO IN AI STUDIO</small>
+<h2 id="authTitle">Accedi al tuo spazio creativo</h2>
+<p>Salva le tue creazioni e ritrovale quando vuoi.</p>
+<div class="tabs">
+<button class="tab active" data-mode="login">Accedi</button>
+<button class="tab" data-mode="register">Registrati</button>
+</div>
+<button id="google" class="google">G &nbsp; Continua con Google</button>
+<p class="or">oppure con email</p>
+<form id="authForm">
+<label for="email">Email</label>
+<input id="email" type="email" required placeholder="nome@email.com">
+<label for="password">Password</label>
+<input id="password" type="password" minlength="8" required placeholder="Almeno 8 caratteri">
+<button class="primary" id="submitAuth">Accedi</button>
+</form>
+<p id="authMessage" class="fine"></p>
+<p class="fine">Il tuo spazio creativo personale è pronto.</p>
+</section>
+</div>
+
+<div id="premiumModal" class="backdrop">
+<section class="modal">
+<button class="x" id="closePremium">×</button>
+<div class="logo big">✦</div>
+<small>AI STUDIO PREMIUM</small>
+<h2>Più spazio alle tue idee.</h2>
+<p>Il piano Premium è in progettazione. Prezzi e pagamenti saranno definiti prima del lancio.</p>
+<button id="okPremium" class="outline">Ho capito</button>
+</section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
+<script src="gallery.js"></script>
+<script src="generator.js"></script>
+<script src="script.js"></script>
+</body>
+  </html>
+  
