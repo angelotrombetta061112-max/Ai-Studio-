@@ -2,7 +2,7 @@
   window.AIStudioGenerator = {
     async generate(request) {
       if (!window.puter?.ai?.txt2img) {
-        throw new Error("Puter AI non è ancora caricato. Ricarica la pagina.");
+        throw new Error("Puter AI non è caricato. Ricarica la pagina.");
       }
 
       const prompt = [
@@ -13,6 +13,10 @@
       ].join(". ");
 
       const image = await window.puter.ai.txt2img(prompt, true);
+
+      if (!image) {
+        throw new Error("Puter non ha restituito un'immagine.");
+      }
 
       return {
         ok: true,
