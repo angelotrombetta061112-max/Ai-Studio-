@@ -1,5 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
+  const GALLERY_KEY = "ai-studio-gallery-v1";
+
   let type = "Sfondo";
   let authMode = "login";
   let currentSession = null;
@@ -54,7 +56,7 @@
   $("ratio").onchange = update;
   $("style").onchange = update;
 
-  // GENERAZIONE E SALVATAGGIO
+  // GENERAZIONE
   $("generate").onclick = async () => {
     const message = $("message");
     const button = $("generate");
@@ -93,17 +95,16 @@
       preview.style.cssText =
         "width:100%;height:100%;max-height:500px;object-fit:contain;border-radius:14px;";
 
-      const canvas = document.querySelector(".canvas");
-      canvas.replaceChildren(preview);
+      document.querySelector(".canvas").replaceChildren(preview);
 
       await window.AIStudioGallery.save(result.image);
 
       message.textContent = "Immagine creata e salvata! ✨";
-
       renderGallery();
 
     } catch (error) {
-      message.textContent = "Errore: " + (error.message || "Generazione non riuscita.");
+      message.textContent =
+        "Errore: " + (error.message || "Generazione non riuscita.");
     } finally {
       button.disabled = false;
       button.textContent = "✦  Prepara la mia immagine";
@@ -111,6 +112,48 @@
   };
 
   // GALLERIA
+  function hideEmptyMessage(gallery, hasImages) {
+    const titles = [...gallery.querySelectorAll("*")].filter(el =>
+      el.children.length === 0 &&
+      el.textContent.trim() === "La galleria è ancora vuota"
+    );
+
+    titles.forEach(title => {
+      let parent = title;
+
+      for (let i = 0; i < 6 && parent.parentElement; i++) {
+        parent = parent.parentElement;
+
+        if (
+          parent.querySelector("button") &&
+          parent.textContent.includes("Crea la prima immagine")
+        ) {
+          parent.style.display = hasImages ? "none" : "";
+          break;
+        }
+      }
+    });
+  }
+
+  function deleteImage(id) {
+    if (!confirm("Vuoi eliminare questa immagine?")) return;
+
+    try {
+      const images = JSON.parse(
+        localStorage.getItem(GALLERY_KEY) || "[]"
+      );
+
+      localStorage.setItem(
+        GALLERY_KEY,
+        JSON.stringify(images.filter(item => String(item.id) !== String(id)))
+      );
+
+      renderGallery();
+    } catch {
+      alert("Non è stato possibile eliminare l'immagine.");
+    }
+  }
+
   function renderGallery() {
     const gallery = $("galleryView");
     if (!gallery || !window.AIStudioGallery) return;
@@ -118,6 +161,8 @@
     const images = window.AIStudioGallery.list();
 
     gallery.querySelectorAll(".saved-images").forEach(el => el.remove());
+
+    hideEmptyMessage(gallery, images.length > 0);
 
     const container = document.createElement("div");
     container.className = "saved-images";
@@ -128,12 +173,27 @@
       container.textContent = "Non hai ancora immagini salvate.";
     } else {
       images.forEach(item => {
+        const card = document.createElement("div");
+        card.style.cssText =
+          "display:flex;flex-direction:column;gap:8px;";
+
         const img = document.createElement("img");
         img.src = item.src;
         img.alt = "Immagine salvata";
         img.style.cssText =
           "width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;";
-        container.appendChild(img);
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Elimina";
+        remove.style.cssText =
+          "padding:9px;border:1px solid #7045a8;border-radius:9px;background:#21152f;color:white;";
+
+        remove.onclick = () => deleteImage(item.id);
+
+        card.appendChild(img);
+        card.appendChild(remove);
+        container.appendChild(card);
       });
     }
 
@@ -253,7 +313,8 @@
         }
       }
     } catch (error) {
-      message.textContent = error.message || "Errore di autenticazione.";
+      message.textContent =
+        error.message || "Errore di autenticazione.";
     } finally {
       button.disabled = false;
     }
@@ -291,4 +352,4 @@
     });
   }
 })();
-      
+                        
