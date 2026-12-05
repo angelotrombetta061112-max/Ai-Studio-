@@ -143,8 +143,11 @@
 <button class="tab active" data-mode="login">Accedi</button>
 <button class="tab" data-mode="register">Registrati</button>
 </div>
-<button id="google" class="google">G &nbsp; Continua con Google</button>
-<p class="or">oppure con email</p>
+
+<!-- Accesso Google nascosto -->
+<button id="google" class="google" style="display:none">G &nbsp; Continua con Google</button>
+<p class="or" style="display:none">oppure con email</p>
+
 <form id="authForm">
 <label for="email">Email</label>
 <input id="email" type="email" required placeholder="nome@email.com">
@@ -174,5 +177,4 @@
 <script src="generator.js"></script>
 <script src="script.js"></script>
 </body>
-  </html>
-  
+</html>
