@@ -1,4 +1,3 @@
-
 (() => {
   const $ = id => document.getElementById(id);
   let type = "Sfondo";
@@ -11,15 +10,12 @@
 
     $("accountBtn").textContent = loggedIn ? "Account ✓" : "Account";
     $("topAccount").textContent = loggedIn ? "Account ✓" : "Accedi";
-
     $("authTitle").textContent = loggedIn
       ? "Account connesso"
       : "Accedi al tuo spazio creativo";
-
     $("authMessage").textContent = loggedIn
       ? "Connesso come " + session.user.email
       : "";
-
     $("submitAuth").textContent = loggedIn
       ? "Esci dall'account"
       : authMode === "register" ? "Crea account" : "Accedi";
@@ -58,6 +54,7 @@
   $("ratio").onchange = update;
   $("style").onchange = update;
 
+  // GENERAZIONE E SALVATAGGIO
   $("generate").onclick = async () => {
     const message = $("message");
     const button = $("generate");
@@ -70,14 +67,14 @@
       return;
     }
 
-    if (!window.AIStudioGenerator) {
-      message.textContent = "Generatore non disponibile. Ricarica la pagina.";
+    if (!window.AIStudioGenerator || !window.AIStudioGallery) {
+      message.textContent = "Generatore o galleria non disponibili.";
       return;
     }
 
     button.disabled = true;
     button.textContent = "✦ Generazione in corso...";
-    message.textContent = "Sto preparando la tua immagine...";
+    message.textContent = "Sto creando la tua immagine...";
 
     try {
       const result = await window.AIStudioGenerator.generate({
@@ -87,21 +84,24 @@
         ratio: $("ratio").value
       });
 
-      if (!result || !result.ok || !result.image) {
-        throw new Error(result?.message || "Immagine non ricevuta.");
+      if (!result?.ok || !result.image?.src) {
+        throw new Error("Immagine non ricevuta correttamente.");
       }
 
-      const canvas = document.querySelector(".canvas");
-      canvas.innerHTML = "";
-      result.image.style.maxWidth = "100%";
-      result.image.style.maxHeight = "100%";
-      result.image.style.width = "100%";
-      result.image.style.height = "100%";
-      result.image.style.objectFit = "contain";
-      result.image.style.borderRadius = "14px";
-      canvas.appendChild(result.image);
+      const preview = document.createElement("img");
+      preview.src = result.image.src;
+      preview.style.cssText =
+        "width:100%;height:100%;max-height:500px;object-fit:contain;border-radius:14px;";
 
-      message.textContent = "Immagine generata! ✨";
+      const canvas = document.querySelector(".canvas");
+      canvas.replaceChildren(preview);
+
+      await window.AIStudioGallery.save(result.image);
+
+      message.textContent = "Immagine creata e salvata! ✨";
+
+      renderGallery();
+
     } catch (error) {
       message.textContent = "Errore: " + (error.message || "Generazione non riuscita.");
     } finally {
@@ -110,6 +110,37 @@
     }
   };
 
+  // GALLERIA
+  function renderGallery() {
+    const gallery = $("galleryView");
+    if (!gallery || !window.AIStudioGallery) return;
+
+    const images = window.AIStudioGallery.list();
+
+    gallery.querySelectorAll(".saved-images").forEach(el => el.remove());
+
+    const container = document.createElement("div");
+    container.className = "saved-images";
+    container.style.cssText =
+      "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;";
+
+    if (!images.length) {
+      container.textContent = "Non hai ancora immagini salvate.";
+    } else {
+      images.forEach(item => {
+        const img = document.createElement("img");
+        img.src = item.src;
+        img.alt = "Immagine salvata";
+        img.style.cssText =
+          "width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;";
+        container.appendChild(img);
+      });
+    }
+
+    gallery.appendChild(container);
+  }
+
+  // NAVIGAZIONE
   document.querySelectorAll(".nav").forEach(b => {
     b.onclick = () => {
       const gallery = b.dataset.view === "gallery";
@@ -125,6 +156,8 @@
         ? "La mia galleria"
         : "Crea immagine";
 
+      if (gallery) renderGallery();
+
       $("sidebar").classList.remove("open");
     };
   });
@@ -135,6 +168,7 @@
   $("menuBtn").onclick = () =>
     $("sidebar").classList.toggle("open");
 
+  // ACCOUNT
   const open = () => {
     updateAuthUI(currentSession);
     $("authModal").classList.add("open");
@@ -234,6 +268,7 @@
     $("authMessage").textContent = result.message;
   };
 
+  // PREMIUM
   $("premiumBtn").onclick = () =>
     $("premiumModal").classList.add("open");
 
@@ -245,6 +280,7 @@
 
   update();
 
+  // SESSIONE
   if (window.AIStudioAuth?.isConfigured()) {
     window.AIStudioAuth.getSession()
       .then(updateAuthUI)
@@ -255,4 +291,4 @@
     });
   }
 })();
-    
+      
