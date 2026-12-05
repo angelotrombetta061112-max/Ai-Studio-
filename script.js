@@ -1,3 +1,4 @@
+
 (() => {
   const $ = id => document.getElementById(id);
   let type = "Sfondo";
@@ -9,7 +10,7 @@
     const loggedIn = !!session?.user;
 
     $("accountBtn").textContent = loggedIn ? "Account ✓" : "Account";
-    $("topAccount").textContent = loggedIn ? "Account ✓" : "Account";
+    $("topAccount").textContent = loggedIn ? "Account ✓" : "Accedi";
 
     $("authTitle").textContent = loggedIn
       ? "Account connesso"
@@ -57,12 +58,56 @@
   $("ratio").onchange = update;
   $("style").onchange = update;
 
-  $("generate").onclick = () => {
-    const m = $("message");
-    m.style.display = "block";
-    m.textContent = $("prompt").value.trim()
-      ? "Richiesta preparata (" + type + "). La generazione AI deve ancora essere collegata."
-      : "Scrivi prima una descrizione.";
+  $("generate").onclick = async () => {
+    const message = $("message");
+    const button = $("generate");
+    const prompt = $("prompt").value.trim();
+
+    message.style.display = "block";
+
+    if (!prompt) {
+      message.textContent = "Scrivi prima una descrizione.";
+      return;
+    }
+
+    if (!window.AIStudioGenerator) {
+      message.textContent = "Generatore non disponibile. Ricarica la pagina.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "✦ Generazione in corso...";
+    message.textContent = "Sto preparando la tua immagine...";
+
+    try {
+      const result = await window.AIStudioGenerator.generate({
+        prompt,
+        type,
+        style: $("style").value,
+        ratio: $("ratio").value
+      });
+
+      if (!result || !result.ok || !result.image) {
+        throw new Error(result?.message || "Immagine non ricevuta.");
+      }
+
+      const canvas = document.querySelector(".canvas");
+      canvas.innerHTML = "";
+      result.image.style.maxWidth = "100%";
+      result.image.style.maxHeight = "100%";
+      result.image.style.width = "100%";
+      result.image.style.height = "100%";
+      result.image.style.objectFit = "contain";
+      result.image.style.borderRadius = "14px";
+      canvas.appendChild(result.image);
+
+      message.textContent = "Immagine generata! ✨";
+    } catch (error) {
+      message.textContent = "Errore: " + (error.message || "Generazione non riuscita.");
+    } finally {
+      button.disabled = false;
+      button.textContent = "✦  Prepara la mia immagine";
+    }
   };
 
   document.querySelectorAll(".nav").forEach(b => {
@@ -116,7 +161,6 @@
       );
 
       authMode = b.dataset.mode;
-
       const register = authMode === "register";
 
       $("authTitle").textContent = register
@@ -211,4 +255,4 @@
     });
   }
 })();
-      
+    
