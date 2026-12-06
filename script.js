@@ -1,10 +1,15 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const GALLERY_KEY = "ai-studio-gallery-v1";
 
   let type = "Sfondo";
   let authMode = "login";
   let currentSession = null;
+  let galleryObjectUrls = [];
+
+  function clearGalleryUrls() {
+    galleryObjectUrls.forEach(url => URL.revokeObjectURL(url));
+    galleryObjectUrls = [];
+  }
 
   function updateAuthUI(session) {
     currentSession = session;
@@ -100,7 +105,7 @@
       await window.AIStudioGallery.save(result.image);
 
       message.textContent = "Immagine creata e salvata! ✨";
-      renderGallery();
+      await renderGallery();
 
     } catch (error) {
       message.textContent =
@@ -111,34 +116,34 @@
     }
   };
 
-  // GALLERIA CORRETTA
-  function deleteImage(id) {
+  // ELIMINAZIONE
+  async function deleteImage(id) {
     if (!confirm("Vuoi eliminare questa immagine?")) return;
 
     try {
-      const images = JSON.parse(
-        localStorage.getItem(GALLERY_KEY) || "[]"
-      );
-
-      localStorage.setItem(
-        GALLERY_KEY,
-        JSON.stringify(
-          images.filter(item => String(item.id) !== String(id))
-        )
-      );
-
-      renderGallery();
+      await window.AIStudioGallery.remove(id);
+      await renderGallery();
     } catch {
       alert("Non è stato possibile eliminare l'immagine.");
     }
   }
 
-  function renderGallery() {
+  // GALLERIA
+  async function renderGallery() {
     const gallery = $("gallery");
 
     if (!gallery || !window.AIStudioGallery) return;
 
-    const images = window.AIStudioGallery.list();
+    clearGalleryUrls();
+
+    let images;
+
+    try {
+      images = await window.AIStudioGallery.list();
+    } catch {
+      gallery.textContent = "Impossibile caricare la galleria.";
+      return;
+    }
 
     gallery.replaceChildren();
 
@@ -176,7 +181,14 @@
         "display:flex;flex-direction:column;gap:8px;";
 
       const img = document.createElement("img");
-      img.src = item.src;
+
+      if (item.src instanceof Blob) {
+        img.src = URL.createObjectURL(item.src);
+        galleryObjectUrls.push(img.src);
+      } else {
+        img.src = item.src;
+      }
+
       img.alt = "Immagine salvata";
       img.style.cssText =
         "width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;";
@@ -344,4 +356,4 @@
     });
   }
 })();
-                                             
+          
