@@ -14,37 +14,31 @@
       throw new Error("Immagine non valida.");
     }
 
-    let src = image.src;
-
-    try {
-      const response = await fetch(src);
-      const blob = await response.blob();
-
-      src = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    } catch {
-      // Se il server non permette il download, prova a conservare l'URL.
-    }
-
     const images = list();
+
     images.unshift({
       id: Date.now(),
-      src,
+      src: image.src,
       date: new Date().toISOString()
     });
 
     try {
       localStorage.setItem(KEY, JSON.stringify(images));
     } catch {
-      throw new Error("Memoria del telefono piena. Immagine non salvata.");
+      throw new Error("Non riesco a salvare. Elimina qualche vecchia immagine.");
     }
 
     return true;
   }
 
-  window.AIStudioGallery = { list, save };
+  function remove(id) {
+    const images = list().filter(item => item.id !== id);
+    localStorage.setItem(KEY, JSON.stringify(images));
+  }
+
+  window.AIStudioGallery = {
+    list,
+    save,
+    remove
+  };
 })();
