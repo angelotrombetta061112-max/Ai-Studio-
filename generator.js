@@ -1,6 +1,12 @@
 (() => {
   window.AIStudioGenerator = {
     async generate(request) {
+      if (!window.puter?.ai?.txt2img) {
+        throw new Error(
+          "Puter AI non è caricato. Ricarica la pagina."
+        );
+      }
+
       const ratios = {
         "9:16": [512, 768],
         "1:1": [512, 512],
@@ -15,30 +21,30 @@
         request.prompt,
         "Type: " + (request.type || "Image"),
         "Style: " + (request.style || "Photorealistic"),
-        "Professional composition, natural lighting, realistic details."
+        "High quality, detailed, professional composition."
       ].join(". ");
 
-      const url =
-        "https://image.pollinations.ai/prompt/" +
-        encodeURIComponent(prompt) +
-        "?width=" + width +
-        "&height=" + height +
-        "&safe=true";
+      try {
+        const image = await puter.ai.txt2img(prompt);
 
-      const image = new Image();
-      image.crossOrigin = "anonymous";
+        if (!image) {
+          throw new Error("Puter non ha restituito un'immagine.");
+        }
 
-      await new Promise((resolve, reject) => {
-        image.onload = resolve;
-        image.onerror = () =>
-          reject(new Error("Il generatore non ha risposto. Riprova più tardi."));
-        image.src = url;
-      });
+        image.style.width = "100%";
+        image.style.height = "auto";
+        image.style.objectFit = "contain";
 
-      return {
-        ok: true,
-        image
-      };
+        return {
+          ok: true,
+          image
+        };
+      } catch (error) {
+        console.error(error);
+        throw new Error(
+          error.message || "Errore durante la generazione con Puter."
+        );
+      }
     }
   };
 })();
