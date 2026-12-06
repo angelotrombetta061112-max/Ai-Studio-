@@ -1,4 +1,3 @@
-
 (() => {
   window.AIStudioGenerator = {
     async generate(request) {
@@ -25,9 +24,11 @@
 
       try {
         const image = await puter.ai.txt2img(prompt, {
-          model: "black-forest-labs/flux-schnell",
+          model: "replicate:black-forest-labs/flux-schnell",
           width,
-          height
+          height,
+          output_megapixels: "0.25",
+          steps: 1
         });
 
         if (!image) {
