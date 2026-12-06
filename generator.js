@@ -1,10 +1,9 @@
+
 (() => {
   window.AIStudioGenerator = {
     async generate(request) {
       if (!window.puter?.ai?.txt2img) {
-        throw new Error(
-          "Puter AI non è caricato. Ricarica la pagina."
-        );
+        throw new Error("Puter AI non è caricato. Ricarica la pagina.");
       }
 
       const ratios = {
@@ -25,25 +24,24 @@
       ].join(". ");
 
       try {
-        const image = await puter.ai.txt2img(prompt);
+        const image = await puter.ai.txt2img(prompt, {
+          model: "black-forest-labs/flux-schnell",
+          width,
+          height
+        });
 
         if (!image) {
-          throw new Error("Puter non ha restituito un'immagine.");
+          throw new Error("Nessuna immagine ricevuta.");
         }
 
         image.style.width = "100%";
         image.style.height = "auto";
         image.style.objectFit = "contain";
 
-        return {
-          ok: true,
-          image
-        };
+        return { ok: true, image };
       } catch (error) {
         console.error(error);
-        throw new Error(
-          error.message || "Errore durante la generazione con Puter."
-        );
+        throw new Error(error.message || "Errore nella generazione.");
       }
     }
   };
