@@ -1,32 +1,39 @@
 (() => {
   window.AIStudioGenerator = {
     async generate(request) {
-      if (!window.puter?.ai?.txt2img) {
-        throw new Error("Puter AI non è caricato.");
-      }
+      const ratios = {
+        "9:16": [512, 768],
+        "1:1": [512, 512],
+        "16:9": [768, 432],
+        "4:5": [512, 640]
+      };
+
+      const [width, height] =
+        ratios[request.ratio] || ratios["9:16"];
 
       const prompt = [
         request.prompt,
-        "Tipo: " + (request.type || "Sfondo"),
-        "Stile: " + (request.style || "Fotografico realistico"),
-        "Fotografia professionale, resa estremamente naturale.",
-        "Pelle con texture naturale e dettagli realistici.",
-        "Illuminazione cinematografica e ombre coerenti.",
-        "Colori realistici, profondità e dettagli accurati.",
-        "Anatomia e proporzioni credibili.",
-        "Evita effetto plastica, volti artificiali e dettagli deformati.",
-        "Composizione fotografica professionale."
+        "Type: " + (request.type || "Image"),
+        "Style: " + (request.style || "Photorealistic"),
+        "Professional composition, natural lighting, realistic details."
       ].join(". ");
 
-      const image = await window.puter.ai.txt2img(prompt, {
-        model: "gpt-image-2.6-flare",
-        quality: "high",
-        aspect_ratio: request.ratio || "9:16"
-      });
+      const url =
+        "https://image.pollinations.ai/prompt/" +
+        encodeURIComponent(prompt) +
+        "?width=" + width +
+        "&height=" + height +
+        "&safe=true";
 
-      if (!image?.src) {
-        throw new Error("Nessuna immagine ricevuta.");
-      }
+      const image = new Image();
+      image.crossOrigin = "anonymous";
+
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () =>
+          reject(new Error("Il generatore non ha risposto. Riprova più tardi."));
+        image.src = url;
+      });
 
       return {
         ok: true,
