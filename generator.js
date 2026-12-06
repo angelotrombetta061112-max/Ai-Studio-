@@ -7,14 +7,15 @@
 
       const prompt = [
         request.prompt,
-        "Tipo di immagine: " + (request.type || "Sfondo"),
-        "Direzione artistica: " + (request.style || "Fotografico realistico"),
-        "Crea un'immagine dall'aspetto di una fotografia professionale.",
-        "Illuminazione naturale e coerente, ombre realistiche.",
-        "Texture dettagliate, colori naturali e profondità cinematografica.",
-        "Proporzioni anatomiche credibili e dettagli accurati.",
-        "Evita l'aspetto artificiale, la pelle plastificata e i dettagli deformati.",
-        "Composizione curata, alta definizione."
+        "Tipo: " + (request.type || "Sfondo"),
+        "Stile: " + (request.style || "Fotografico realistico"),
+        "Fotografia professionale, resa estremamente naturale.",
+        "Pelle con texture naturale e dettagli realistici.",
+        "Illuminazione cinematografica e ombre coerenti.",
+        "Colori realistici, profondità e dettagli accurati.",
+        "Anatomia e proporzioni credibili.",
+        "Evita effetto plastica, volti artificiali e dettagli deformati.",
+        "Composizione fotografica professionale."
       ].join(". ");
 
       const image = await window.puter.ai.txt2img(prompt, {
